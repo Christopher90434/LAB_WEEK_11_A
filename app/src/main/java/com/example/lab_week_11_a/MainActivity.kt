@@ -13,21 +13,26 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val preferenceWrapper = (application as PreferenceApplication).preferenceWrapper
+        // Get the settings store from the application
+        val settingsStore = (application as SettingsApplication).settingsStore
 
-        val preferenceViewModel = ViewModelProvider(this, object : ViewModelProvider.Factory {
+        // Create the view model instance with the settings store as the constructor parameter
+        val settingsViewModel = ViewModelProvider(this, object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 @Suppress("UNCHECKED_CAST")
-                return PreferenceViewModel(preferenceWrapper) as T
+                return SettingsViewModel(settingsStore) as T
             }
-        })[PreferenceViewModel::class.java]
+        })[SettingsViewModel::class.java]
 
-        preferenceViewModel.getText().observe(this) {
+        // Observe the text live data
+        settingsViewModel.textLiveData.observe(this) {
+            // Update the text view when the text live data changes
             findViewById<TextView>(R.id.activity_main_text_view).text = it
         }
 
+        // Save the text when the button is clicked
         findViewById<Button>(R.id.activity_main_button).setOnClickListener {
-            preferenceViewModel.saveText(
+            settingsViewModel.saveText(
                 findViewById<EditText>(R.id.activity_main_edit_text).text.toString()
             )
         }
